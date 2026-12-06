@@ -3,138 +3,179 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Contador profesional de palabras, caracteres y métricas de lectura en tiempo real">
-    <title>Contador de Palabras & Métricas de Redacción</title>
-    <!-- Los estilos los crearemos en la siguiente etapa -->
+    <meta name="description" content="CHRONICLE — Estudio editorial y analizador léxico de palabras, caracteres, oraciones y tiempos de lectura en tiempo real.">
+    <title>CHRONICLE — Estudio Editorial & Métricas de Redacción</title>
+    <!-- Tipografías Editoriales: Fraunces (Serif Literaria), Plus Jakarta Sans (UI) e IBM Plex Mono (Folio Técnico) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,600&family=IBM+Plex+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
-    <!-- Favicon vectorial SVG -->
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-
 </head>
 <body>
 
-    <header class="app-header">
-        <div class="header-content">
-            <div class="header-text">
-                <h1>Analizador de Texto en Tiempo Real</h1>
-                <p>Estadísticas precisas de redacción, oraciones y tiempo de lectura</p>
-            </div>
-            <!-- Botón de cambio de tema (reutilizando nuestra buena práctica) -->
-            <button type="button" id="theme-toggle" class="btn-theme-toggle" aria-label="Cambiar a modo oscuro" title="Cambiar tema">
-                <span id="theme-icon" aria-hidden="true">&#x1F319;</span>
-            </button>
-        </div>
-    </header>
-
-    <main class="app-container">
-        <!-- SECCIÓN 1: Área de Entrada de Texto y Herramientas -->
-        <section class="editor-section" aria-labelledby="editor-heading">
-            <h2 id="editor-heading" class="visually-hidden">Área de Redacción</h2>
-
-            <!-- Barra de utilidades superiores -->
-            <div class="editor-toolbar">
-                <div class="toolbar-actions">
-                    <button type="button" id="btn-uppercase" class="btn-action" title="Convertir a mayúsculas">MAYÚSCULAS</button>
-                    <button type="button" id="btn-lowercase" class="btn-action" title="Convertir a minúsculas">minúsculas</button>
-                    <button type="button" id="btn-copy" class="btn-action" title="Copiar texto">Copiar</button>
-                    <button type="button" id="btn-clear" class="btn-action btn-danger" title="Borrar todo">Limpiar</button>
-                </div>
-
-                <!-- Selector de límite opcional -->
-                <div class="limit-selector">
-                    <label for="char-limit">Límite:</label>
-                    <select id="char-limit">
-                        <option value="0">Sin límite</option>
-                        <option value="280">X / Twitter (280)</option>
-                        <option value="500">Resumen corto (500)</option>
-                        <option value="1000">LinkedIn Post (1,000)</option>
-                    </select>
-                </div>
+    <div class="editorial-shell">
+        <!-- CABECERA TIPO PRENSA LITERARIA (MASTHEAD) -->
+        <header class="app-header">
+            <div class="masthead-meta">
+                <span class="folio-tag">FOLIO N.º 02 // EDICIÓN LÉXICA</span>
+                <span class="folio-divider" aria-hidden="true">•</span>
+                <span class="folio-subtitle">MESA DE REDACCIÓN EN TIEMPO REAL</span>
             </div>
 
-            <!-- Área de texto principal -->
-            <div class="textarea-wrapper">
-                <label for="text-input" class="visually-hidden">Escribe o pega tu texto aquí</label>
-                <textarea 
-                    id="text-input" 
-                    placeholder="Escribe o pega tu texto aquí para analizarlo en tiempo real..." 
-                    rows="10" 
-                    autofocus
-                    spellcheck="true"
-                ></textarea>
+            <div class="header-content">
+                <div class="header-text">
+                    <h1>Chronicle <span class="title-italic">Studio</span></h1>
+                    <p> Cuaderno de manuscrito y telemetría estilística para escritores, editores y periodistas</p>
+                </div>
+
+                <button type="button" id="theme-toggle" class="btn-theme-toggle" aria-label="Cambiar entre modo papel claro y modo biblioteca nocturna" title="Cambiar iluminación del estudio">
+                    <span id="theme-icon" aria-hidden="true">&#x1F319;</span>
+                </button>
             </div>
+        </header>
 
-            <!-- Barra visual de progreso hacia el límite -->
-            <div id="progress-container" class="progress-container" hidden>
-                <div class="progress-info">
-                    <span id="progress-text">0 / 280 caracteres</span>
-                    <span id="progress-percentage">0%</span>
-                </div>
-                <!-- Reemplaza las líneas 73-75: -->
-            <div class="progress-bar-bg">
-                <div 
-                id="progress-bar-fill" 
-                class="progress-bar-fill" 
-                role="progressbar" 
-                aria-label="Progreso de caracteres utilizados"
-                aria-valuenow="0" 
-                aria-valuemin="0" 
-                aria-valuemax="100">
-                </div>
-            </div>
-        </div>
-        </section>
-
-        <!-- SECCIÓN 2: Métricas y Estadísticas Detalladas -->
-        <section class="stats-section" aria-labelledby="stats-heading">
-            <h2 id="stats-heading" class="visually-hidden">Panel de Estadísticas</h2>
-
-            <!-- Tarjetas de métricas principales -->
-            <div class="stats-grid">
-                <div class="stat-card highlight">
-                    <span class="stat-label">Palabras</span>
-                    <span id="word-count" class="stat-value" aria-live="polite">0</span>
+        <!-- MESA DE EDICIÓN DE DOBLE COLUMNA -->
+        <main class="app-container">
+            <!-- COLUMNA IZQUIERDA: Lienzo de Manuscrito y Cinta Tipográfica -->
+            <section class="editor-section" aria-labelledby="editor-heading">
+                <div class="section-banner">
+                    <h2 id="editor-heading" class="section-kicker">I. LIENZO DE MANUSCRITO</h2>
+                    <span class="section-stamp">UTF-8 // ACTIVO</span>
                 </div>
 
-                <div class="stat-card">
-                    <span class="stat-label">Caracteres (con espacios)</span>
-                    <span id="char-count" class="stat-value" aria-live="polite">0</span>
+                <!-- Cinta de herramientas editoriales -->
+                <div class="editor-toolbar">
+                    <div class="toolbar-actions" role="group" aria-label="Herramientas de transformación tipográfica">
+                        <button type="button" id="btn-uppercase" class="btn-action" title="Transformar todo el manuscrito a mayúsculas">MAYÚSCULAS</button>
+                        <button type="button" id="btn-lowercase" class="btn-action" title="Transformar todo el manuscrito a minúsculas">minúsculas</button>
+                        <button type="button" id="btn-copy" class="btn-action" title="Copiar manuscrito al portapapeles">Copiar</button>
+                        <button type="button" id="btn-clear" class="btn-action btn-danger" title="Limpiar hoja de manuscrito">Limpiar</button>
+                    </div>
+
+                    <!-- Selector de pauta / límite editorial -->
+                    <div class="limit-selector">
+                        <label for="char-limit">Pauta:</label>
+                        <select id="char-limit">
+                            <option value="0">Sin límite</option>
+                            <option value="280">X / Microblog (280)</option>
+                            <option value="500">Columna breve (500)</option>
+                            <option value="1000">Artículo corto (1,000)</option>
+                        </select>
+                    </div>
                 </div>
 
-                <div class="stat-card">
-                    <span class="stat-label">Caracteres (sin espacios)</span>
-                    <span id="char-no-spaces-count" class="stat-value" aria-live="polite">0</span>
+                <!-- Hoja de redacción con margen de autor -->
+                <div class="textarea-wrapper">
+                    <label for="text-input" class="visually-hidden">Escribe o pega tu manuscrito aquí</label>
+                    <textarea
+                        id="text-input"
+                        placeholder="Comienza a redactar o pega tu manuscrito aquí para analizar su estructura léxica en vivo..."
+                        rows="12"
+                        autofocus
+                        spellcheck="true"
+                    ></textarea>
                 </div>
 
-                <div class="stat-card">
-                    <span class="stat-label">Oraciones</span>
-                    <span id="sentence-count" class="stat-value" aria-live="polite">0</span>
+                <!-- Escala de límite de caracteres al pie del manuscrito -->
+                <div id="progress-container" class="progress-container" hidden>
+                    <div class="progress-info">
+                        <span id="progress-text">0 / 280 caracteres</span>
+                        <span id="progress-percentage">0%</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div
+                            id="progress-bar-fill"
+                            class="progress-bar-fill"
+                            role="progressbar"
+                            aria-label="Progreso de caracteres utilizados"
+                            aria-valuenow="0"
+                            aria-valuemin="0"
+                            aria-valuemax="100">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- COLUMNA DERECHA: Ficha Bibliográfica y Telemetría -->
+            <section class="stats-section" aria-labelledby="stats-heading">
+                <div class="section-banner">
+                    <h2 id="stats-heading" class="section-kicker">II. ÍNDICE MÉTRICO &amp; TIEMPOS</h2>
+                    <span class="section-stamp">EN VIVO</span>
                 </div>
 
-                <div class="stat-card">
-                    <span class="stat-label">Párrafos</span>
-                    <span id="paragraph-count" class="stat-value" aria-live="polite">0</span>
+                <div class="stats-grid">
+                    <!-- Métrica Principal Destacada -->
+                    <div class="stat-card highlight">
+                        <div class="stat-card-top">
+                            <span class="stat-label">Volumen de Palabras</span>
+                            <span class="stat-index">01</span>
+                        </div>
+                        <span id="word-count" class="stat-value" aria-live="polite">0</span>
+                        <span class="stat-footnote">Vocablos alfanuméricos detectados</span>
+                    </div>
+
+                    <!-- Cuadrícula de Estructura Léxica -->
+                    <div class="stat-card">
+                        <div class="stat-card-top">
+                            <span class="stat-label">Caracteres (con espacios)</span>
+                            <span class="stat-index">02</span>
+                        </div>
+                        <span id="char-count" class="stat-value" aria-live="polite">0</span>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-card-top">
+                            <span class="stat-label">Caracteres (sin espacios)</span>
+                            <span class="stat-index">03</span>
+                        </div>
+                        <span id="char-no-spaces-count" class="stat-value" aria-live="polite">0</span>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-card-top">
+                            <span class="stat-label">Oraciones</span>
+                            <span class="stat-index">04</span>
+                        </div>
+                        <span id="sentence-count" class="stat-value" aria-live="polite">0</span>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-card-top">
+                            <span class="stat-label">Párrafos</span>
+                            <span class="stat-index">05</span>
+                        </div>
+                        <span id="paragraph-count" class="stat-value" aria-live="polite">0</span>
+                    </div>
+
+                    <!-- Fichas de Cadencia de Lectura y Oratoria -->
+                    <div class="stat-card time-card">
+                        <div class="stat-card-top">
+                            <span class="stat-label">Tiempo de Lectura</span>
+                            <span class="stat-index">SILENCIO</span>
+                        </div>
+                        <span id="reading-time" class="stat-value-sub">~0 min</span>
+                        <small>Cadencia media: 200 palabras/min</small>
+                    </div>
+
+                    <div class="stat-card time-card">
+                        <div class="stat-card-top">
+                            <span class="stat-label">Tiempo de Habla</span>
+                            <span class="stat-index">ORATORIA</span>
+                        </div>
+                        <span id="speaking-time" class="stat-value-sub">~0 min</span>
+                        <small>Cadencia media: 130 palabras/min</small>
+                    </div>
                 </div>
+            </section>
+        </main>
 
-                <div class="stat-card time-card">
-                    <span class="stat-label">Tiempo de Lectura</span>
-                    <span id="reading-time" class="stat-value-sub">~0 min</span>
-                    <small>A 200 palabras/min</small>
-                </div>
+        <!-- COLOFÓN EDITORIAL -->
+        <footer class="app-footer">
+            <p><small>COLOFÓN // &copy; 2026 CHRONICLE STUDIO — Proyecto 02 de Ingeniería Frontend por Cesar Leyba Martinez</small></p>
+        </footer>
+    </div>
 
-                <div class="stat-card time-card">
-                    <span class="stat-label">Tiempo de Habla</span>
-                    <span id="speaking-time" class="stat-value-sub">~0 min</span>
-                    <small>A 130 palabras/min</small>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <footer class="app-footer">
-        <p><small>&copy; 2026 Analizador de Texto | Proyecto 02 de Formación Frontend, realizado por Cesar Leyba.</small></p>
-    </footer>
-
-    <script type="module" src="script.js" defer></script>
+    <script type="module" src="script.js"></script>
 </body>
 </html>

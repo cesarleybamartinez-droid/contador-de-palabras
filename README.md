@@ -1,115 +1,128 @@
-Contador de Palabras y Métricas de Redacción en Tiempo Real
+# CHRONICLE Studio — Analizador de Texto y Métricas de Redacción
 
-> Aplicación web interactiva de análisis lingüístico, métricas de redacción y estimación de tiempos de lectura en tiempo real construida con **HTML5 Semántico**, **CSS3 Modular (CSS Grid)** y **Vanilla JavaScript (ES6+)**.
+![Vitest](https://img.shields.io/badge/Vitest-15%2F15%20passed-success)
+![Playwright E2E](https://img.shields.io/badge/Playwright_E2E-7%2F7%20passed-blue)
+![Lighthouse](https://img.shields.io/badge/Lighthouse-100%2F100%2F100%2F100-brightgreen)
+![Architecture](https://img.shields.io/badge/Architecture-ES_Modules_%7C_Zero_Deps-9a3412)
+
+> Aplicación web de análisis lingüístico, telemetría de redacción y estimación de tiempos de lectura en tiempo real construida con **HTML5 Semántico**, **CSS3 Modular (Design Tokens & CSS Grid)** y **Vanilla JavaScript (ES6+ Modules)** bajo la identidad visual editorial **CHRONICLE Studio**.
 
 ---
 
-## Demostración y Características
+## Características Principales
 
-- **Análisis en Tiempo Real (60 FPS)**: Conteo instantáneo sincronizado con `requestAnimationFrame` para evitar retrasos en textos extensos.
-- **Métricas de Redacción**:
-  - Palabras reales (ignora secuencias de puntuación aisladas mediante expresiones regulares Unicode).
-  - Caracteres totales (con espacios) y caracteres netos (sin espacios).
-  - Conteo de oraciones (blindado contra números decimales como `3.50`).
-  - Conteo de párrafos activos.
-  - Tiempo estimado de lectura silenciosa (~200 palabras/minuto).
-  - Tiempo estimado de exposición oral (~130 palabras/minuto).
-- **Control de Metas y Límites de Caracteres**:
-  - Selector con preajustes populares: X/Twitter (280), Resumen corto (500) y LinkedIn (1,000).
-  - Barra de progreso reactiva con semáforo de colores: Normal (<85%), Alerta (85%-100%) y Excedido (>100%).
-- **Herramientas Rápidas de Edición**:
-  - Conversión a MAYÚSCULAS y minúsculas.
-  - Copiado rápido al portapapeles con la API moderna `navigator.clipboard` (con fallback de compatibilidad y retroalimentación visual).
-  - Limpieza segura de contenido con diálogo de confirmación para textos largos.
-- **Modo Oscuro / Claro**: Persistencia de preferencia en `localStorage` con cambio de iconos accesible.
-- **100% Accesible y Responsive**:
-  - Estructura semántica HTML5 con soporte ARIA para lectores de pantalla.
-  - Grid auto-adaptable con `repeat(auto-fit, minmax(180px, 1fr))` para móviles, tablets y monitores.
+- **Análisis en Tiempo Real (60 FPS):** Conteo instantáneo sincronizado con `requestAnimationFrame` (`rAF`) para mantener la interfaz fluida incluso con textos de decenas de miles de palabras.
+- **Índice Métrico y Telemetría Léxica:**
+  - **Volumen de palabras reales:** Ignora secuencias aisladas de signos de puntuación (`...`, `---`, `???`) mediante expresiones regulares Unicode (`\p{L}`, `\p{N}`), respetando tildes, eñes, apóstrofes y palabras compuestas con guion.
+  - **Caracteres totales** (con espacios) y **caracteres netos** (sin espacios ni saltos de línea).
+  - **Oraciones:** División protegida contra falsos positivos por números decimales (ej. `3.50`).
+  - **Párrafos activos:** Ignora múltiples saltos de línea vacíos consecutivos.
+  - **Tiempo de Lectura Silenciosa** (~200 palabras/min) y **Tiempo de Habla / Oratoria** (~130 palabras/min).
+- **Control de Pauta Editorial (Límite de Caracteres):**
+  - Preajustes listos para usar: *Sin límite*, *X / Microblog (280)*, *Columna breve (500)* y *Artículo corto (1,000)*.
+  - Barra de progreso accesible (`role="progressbar"`, `aria-valuenow`) con semáforo de estado: Normal (`<85%`), Alerta (`85%–100%`) y Excedido (`>100%`).
+- **Cinta de Herramientas Tipográficas:**
+  - Conversión instantánea a **MAYÚSCULAS** y **minúsculas**.
+  - Copiado al portapapeles con `navigator.clipboard` (con fallback de compatibilidad y confirmación visual temporal).
+  - Limpieza segura con diálogo de confirmación cuando el manuscrito supera los 50 caracteres.
+- **Sistema de Diseño Editorial — CHRONICLE Studio:**
+  - **Modo Papel Claro (Pergamino & Terracota)** y **Modo Biblioteca Nocturna (Ébano Cálido)** persistidos en `localStorage`.
+  - Tipografía editorial combinada: **Fraunces** (serif literaria), **Plus Jakarta Sans** (UI legible) e **IBM Plex Mono** (folios y contadores).
+  - Layout asimétrico de doble columna (`1.45fr` / `1fr`) adaptable a tablets y móviles, con altura controlada del lienzo de escritura (`min-height: 310px`, `max-height: 600px` en escritorio; `240px–500px` en móvil).
+  - Accesibilidad completa con landmarks semánticos, etiquetas `visually-hidden` y regiones `aria-live="polite"`.
 
 ---
 
 ## Suite Integral de Pruebas y Calidad (QA)
 
-El proyecto fue sometido a una pirámide completa de pruebas de software:
+El proyecto está verificado mediante una pirámide completa de pruebas automatizadas:
 
-### 1. Auditoría Web (Google Lighthouse)
+### 1. Pruebas Unitarias de Lógica Pura (Vitest)
+- **15 / 15 pruebas aprobadas** en [`analyzer.test.js`](analyzer.test.js) (`8 ms` de ejecución de tests).
+- Cobertura de casos límite: texto vacío, espacios y tabulaciones, signos solitarios, palabras con guiones/apóstrofes, caracteres Unicode con tildes/eñes, decimales en oraciones y redondeo de tiempos de lectura/oratoria.
 
-- **Rendimiento (Performance)**: **100 / 100**
-- **Accesibilidad (A11y)**: **100 / 100**
-- **Mejores Prácticas**: **100 / 100**
-- **SEO**: **100 / 100**
-- **Agentic Browsing**: **2 / 2**
+### 2. Pruebas End-to-End en Navegador Real (Playwright)
+- **7 / 7 flujos aprobados** en Chromium ([`e2e/app.spec.js`](e2e/app.spec.js)):
+  1. Carga inicial con contadores en `0` y `autofocus` en el editor.
+  2. Actualización en tiempo real de palabras, oraciones, párrafos y tiempo de lectura.
+  3. Transformación de texto a MAYÚSCULAS y minúsculas.
+  4. Activación de la barra de progreso por límite y cambio a rojo (`rgb(239, 68, 68)`) al excederlo.
+  5. Alternancia entre Modo Claro y Modo Oscuro (`data-theme`).
+  6. Limpieza del manuscrito y reinicio de métricas.
+  7. **Prueba de estrés E2E:** pegado, cálculo y renderizado de **50,000 palabras en Chromium en `172 ms`**.
 
-### 2. Pruebas Unitarias de Lógica Pura (Vitest)
+### 3. Benchmark Algorítmico y Prueba de Carga
+- **Benchmark en Memoria ([`analyzer.bench.js`](analyzer.bench.js)):** Procesamiento de **~100,000 palabras (`556.64 KB`)** a través de todo el pipeline en **`29.97 ms`**.
+- **Prueba de Carga HTTP (Autocannon):** **100 conexiones concurrentes** durante 10 segundos — **1,771 peticiones/segundo** con **0% de errores** y latencia media de `55 ms`.
 
-- **15 pruebas unitarias automatizadas** en `analyzer.test.js` evaluando funciones puras independientes del DOM.
-- Casos límite evaluados: cadenas vacías, saltos de línea repetidos, signos solitarios (`... --- ???`), números decimales y caracteres con acentos/eñes.
-- Tiempo de ejecución de la suite: **~240 ms**.
-
-### 3. Pruebas End-to-End (Playwright)
-
-- **7 pruebas completas de interacción de usuario** en `e2e/app.spec.js` ejecutadas sobre un navegador Chromium real:
-  - Carga inicial y autofocus en el editor.
-  - Actualización de contadores en vivo al teclear.
-  - Transformación de texto a mayúsculas/minúsculas.
-  - Visualización y alerta por desbordamiento de la barra de progreso.
-  - Cambio y persistencia de temas claro y oscuro.
-  - Limpieza del editor con confirmación.
-  - Prueba de estrés con 50,000 palabras en el navegador (**renderizado en 191 ms**).
-
-### 4. Pruebas de Rendimiento y Estrés (Benchmark & Load Testing)
-
-- **Benchmark Algorítmico (`analyzer.bench.js`)**:
-  - Procesamiento masivo de **100,000 palabras (~550 KB de texto)** en memoria.
-  - Tiempo total de ejecución del pipeline: **25.54 ms** (>100 ops/segundo).
-- **Prueba de Carga Concurrente (Autocannon)**:
-  - **100 conexiones concurrentes continuas** durante 10 segundos.
-  - **1,771 peticiones por segundo** respondidas con **0% de errores** (18,000 peticiones en 10s con latencia media de 55ms).
+### 4. Auditoría Web (Google Lighthouse)
+- **Performance:** `100 / 100`
+- **Accessibility:** `100 / 100`
+- **Best Practices:** `100 / 100`
+- **SEO:** `100 / 100`
 
 ---
 
-## Tecnologías y Arquitectura
+## Arquitectura del Proyecto
 
-- **Frontend**: HTML5 Semántico, CSS3 Modular (Variables nativas y CSS Grid), Vanilla JavaScript (ES6+ Modules).
-- **Testing & Tooling**: Node.js, Vitest, Playwright, Autocannon y HTTP-Server.
-- **Arquitectura**: Separación limpia en capas (Lógica Pura en `analyzer.js` $\rightarrow$ Caché DOM y UI Controller en `script.js` $\rightarrow$ Suites de Test en `analyzer.test.js` y `e2e/`).
+Separación estricta de responsabilidades sin dependencias de terceros en producción:
 
----
-
-## Estructura del Proyecto
+- **`analyzer.js` (Dominio Puro):** Funciones matemáticas y léxicas 100% desacopladas del DOM.
+- **`script.js` (Controlador UI):** Caché de nodos del DOM, sincronización `requestAnimationFrame`, eventos, portapapeles y persistencia de tema.
+- **`index.html` & `style.css` (Presentación):** Estructura semántica accesible y sistema de diseño editorial con CSS Custom Properties y CSS Grid.
 
 ```text
 contador_de_palabras/
-├── index.html            # Estructura semántica y componentes de la UI
-├── style.css             # Tokens de diseño, CSS Grid y temas claro/oscuro
-├── script.js             # Controlador de interfaz (UI Controller) y eventos
-├── analyzer.js           # Módulo de lógica pura de cálculo (desacoplado del DOM)
-├── analyzer.test.js      # 15 Pruebas unitarias con Vitest
+├── index.html            # Estructura semántica editorial y controles accesibles
+├── style.css             # Tokens CHRONICLE Studio, Grid asimétrico y temas claro/oscuro
+├── script.js             # Controlador de interfaz (rAF, eventos, portapapeles y tema)
+├── analyzer.js           # Módulo de lógica pura de análisis léxico
+├── analyzer.test.js      # 15 pruebas unitarias (Vitest)
 ├── analyzer.bench.js     # Benchmark de estrés para 100,000 palabras
 ├── e2e/
-│   └── app.spec.js       # 7 Pruebas End-to-End con Playwright
-├── playwright.config.js  # Configuración de Playwright con webServer local
-├── package.json          # Dependencias y scripts de prueba (test, bench, e2e, load)
-├── favicon.svg           # Icono vectorial tipográfico en formato SVG
+│   └── app.spec.js       # 7 pruebas End-to-End en Chromium (Playwright)
+├── playwright.config.js  # Configuración de Playwright y servidor HTTP local
+├── package.json          # Scripts de pruebas y dependencias de desarrollo
+├── favicon.svg           # Sello vectorial editorial SVG
 ├── .gitignore            # Exclusión de node_modules y reportes temporales
 └── README.md             # Documentación técnica y reporte de QA
+```
 
-## Instalación y Comandos de Prueba
+---
 
-1. Clona el repositorio: git clone https://github.com/cesarleybamartinez-droid/contador-de-palabras.git
-cd contador-de-palabras
+## Instalación y Comandos de Ejecución
+
+1. Clona el repositorio e ingresa a la carpeta:
+   ```bash
+   git clone https://github.com/cesarleybamartinez-droid/contador-de-palabras.git
+   cd contador-de-palabras
+   ```
 
 2. Instala las dependencias de desarrollo:
-npm install
+   ```bash
+   npm install
+   ```
 
-3. Ejecuta los diferentes niveles de prueba:
+3. Comandos disponibles:
+   ```bash
+   # Levantar servidor local de desarrollo
+   npx http-server -p 8080 -c-1 .
 
-# Pruebas Unitarias (Nivel 2)
-npm test
-# Benchmark de Estrés (Nivel 4)
-npm run bench
-# Pruebas End-to-End (Nivel 3)
-npm run test:e2e
-# Prueba de Carga Masiva con 100 usuarios (Nivel 4)
-npm run test:load
-```
+   # Pruebas unitarias (Vitest)
+   npm test
+
+   # Benchmark de estrés (100,000 palabras)
+   npm run bench
+
+   # Pruebas End-to-End en Chromium (Playwright)
+   npm run test:e2e
+
+   # Prueba de carga HTTP concurrente (Autocannon)
+   npm run test:load
+   ```
+
+---
+
+## Autor
+
+Desarrollado por **Cesar Leyba Martinez** — Proyecto 02 de Formación en Ingeniería Frontend.

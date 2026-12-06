@@ -1,14 +1,13 @@
 /**
- * PROYECTO 02: Contador de Palabras, Caracteres y Métricas en Tiempo Real
+ * PROYECTO 02: Contador de Palabras, Caracteres y Métricas en Tiempo Real (CHRONICLE STUDIO)
  * Arquitectura: Modular (Imports de Lógica Pura -> Caché DOM -> UI Controller -> Eventos)
- * Versión: 2.1 (Modularizada con Unit Tests)
+ * Versión: 2.2 (Estudio Editorial & Léxico)
  */
 
 // ==========================================================================
 // 1. IMPORTACIONES DE LÓGICA PURA Y CONFIGURACIÓN
 // ==========================================================================
 import {
-    CONFIG,
     calculateWords,
     calculateCharsNoSpaces,
     calculateSentences,
@@ -20,7 +19,7 @@ import {
 // Constantes locales exclusivas de la interfaz
 const UI_CONFIG = {
     MAX_CONFIRM_LENGTH: 50,       // Caracteres mínimos para pedir confirmación al borrar
-    TOAST_DURATION: 1500          // Duración del mensaje "¡Copiado!" (ms)
+    TOAST_DURATION: 1500          // Duración del mensaje "¡Texto Copiado!" (ms)
 };
 
 // ==========================================================================
@@ -59,10 +58,6 @@ const DOM = {
 
 // ==========================================================================
 // 3. CONTROLADOR DE INTERFAZ (UI Controller con rAF)
-// ==========================================================================
-
-// ==========================================================================
-// 4. CONTROLADOR DE INTERFAZ (UI Controller con rAF)
 // ==========================================================================
 let updatePending = false;
 
@@ -107,9 +102,6 @@ function updateMetrics() {
 /**
  * Actualiza la barra visual de progreso y sus roles de accesibilidad.
  */
-/**
- * Actualiza la barra visual de progreso y sus roles de accesibilidad.
- */
 function updateProgressBar(chars) {
     if (!DOM.limitSelect || !DOM.progressContainer) return;
 
@@ -139,10 +131,10 @@ function updateProgressBar(chars) {
 
     if (DOM.progressBarFill) {
         DOM.progressBarFill.style.width = `${clampedPercentage}%`;
-        
+
         // Atributos de accesibilidad para lectores de pantalla
         DOM.progressBarFill.setAttribute('role', 'progressbar');
-        DOM.progressBarFill.setAttribute('aria-valuenow', percentage);
+        DOM.progressBarFill.setAttribute('aria-valuenow', String(percentage));
         DOM.progressBarFill.setAttribute('aria-valuemin', '0');
         DOM.progressBarFill.setAttribute('aria-valuemax', '100');
 
@@ -150,15 +142,15 @@ function updateProgressBar(chars) {
         if (chars > limit) {
             DOM.progressBarFill.style.backgroundColor = 'var(--clr-danger, #ef4444)';
         } else if (percentage >= 85) {
-            DOM.progressBarFill.style.backgroundColor = 'var(--clr-warning, #f59e0b)';
+            DOM.progressBarFill.style.backgroundColor = 'var(--clr-warning, #d97706)';
         } else {
-            DOM.progressBarFill.style.backgroundColor = 'var(--clr-primary, #4f46e5)';
+            DOM.progressBarFill.style.backgroundColor = 'var(--clr-primary, #9a3412)';
         }
     }
 }
 
 // ==========================================================================
-// 5. ACCIONES DE TEXTO (Mayúsculas, Minúsculas, Copiar, Limpiar)
+// 4. ACCIONES DE TEXTO (Mayúsculas, Minúsculas, Copiar, Limpiar)
 // ==========================================================================
 
 function toUpperCase() {
@@ -188,17 +180,16 @@ async function copyText() {
         // Feedback temporal accesible
         const originalText = DOM.btnCopy.textContent;
         DOM.btnCopy.textContent = '\u00A1Texto Copiado! \u2713';
-        DOM.btnCopy.style.backgroundColor = 'var(--clr-success, #10b981)';
+        DOM.btnCopy.style.backgroundColor = 'var(--clr-success, #15803d)';
         DOM.btnCopy.style.color = '#ffffff';
 
         setTimeout(() => {
             DOM.btnCopy.textContent = originalText;
             DOM.btnCopy.style.backgroundColor = '';
             DOM.btnCopy.style.color = '';
-        }, CONFIG.TOAST_DURATION);
+        }, UI_CONFIG.TOAST_DURATION);
     } catch (err) {
         console.warn('Clipboard API no disponible, usando fallback:', err);
-        // Fallback para navegadores antiguos o entornos sin HTTPS
         DOM.textInput.select();
         document.execCommand('copy');
         alert('Texto copiado al portapapeles.');
@@ -208,7 +199,7 @@ async function copyText() {
 function clearText() {
     if (!DOM.textInput || DOM.textInput.value.length === 0) return;
 
-    if (DOM.textInput.value.length > CONFIG.MAX_CONFIRM_LENGTH) {
+    if (DOM.textInput.value.length > UI_CONFIG.MAX_CONFIRM_LENGTH) {
         const confirmClear = confirm('¿Estás seguro de que deseas borrar todo el texto?');
         if (!confirmClear) {
             DOM.textInput.focus();
@@ -222,7 +213,7 @@ function clearText() {
 }
 
 // ==========================================================================
-// 6. GESTOR DE TEMA (Modo Oscuro con localStorage)
+// 5. GESTOR DE TEMA (Modo Oscuro con localStorage)
 // ==========================================================================
 
 function initTheme() {
@@ -251,7 +242,7 @@ function updateThemeIcon(theme) {
 }
 
 // ==========================================================================
-// 7. INICIALIZACIÓN Y EVENT LISTENERS
+// 6. INICIALIZACIÓN Y EVENT LISTENERS
 // ==========================================================================
 
 function initApp() {
@@ -274,7 +265,7 @@ function initApp() {
     // 4. Inicializar tema oscuro/claro
     initTheme();
 
-    // 5. Primera pasada de métricas (por si el usuario refrescó con texto en el textarea)
+    // 5. Primera pasada de métricas
     scheduleMetricsUpdate();
 }
 

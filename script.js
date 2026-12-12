@@ -271,3 +271,12 @@ function initApp() {
 
 // Arrancar cuando el DOM esté listo
 document.addEventListener('DOMContentLoaded', initApp);
+
+// Modo Offline (PWA): registrar Service Worker después del evento load
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((error) => {
+            console.warn('No se pudo registrar el Service Worker:', error);
+        });
+    });
+}

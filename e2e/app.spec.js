@@ -113,4 +113,34 @@ test.describe('Pruebas E2E: Contador de Palabras y Métricas', () => {
     await expect(page.locator('#word-count')).toHaveText('50.000');
   });
 
+  test('PWA: debe exponer un manifiesto instalable con íconos', async ({ page, request }) => {
+    await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', 'manifest.json');
+
+    const response = await request.get('/manifest.json');
+    expect(response.ok()).toBeTruthy();
+    const manifest = await response.json();
+    expect(manifest.short_name).toBe('CHRONICLE');
+    expect(manifest.display).toBe('standalone');
+    expect(manifest.icons.some((icon) => icon.sizes === '512x512' && icon.purpose === 'maskable')).toBeTruthy();
+  });
+
+  test('PWA: debe abrir y analizar texto sin conexión a internet', async ({ page, context }) => {
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+      if (!navigator.serviceWorker.controller) {
+        await new Promise((resolve) => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
+      }
+    });
+
+    await context.setOffline(true);
+    await page.reload();
+
+    const textarea = page.locator('#text-input');
+    await expect(textarea).toBeVisible();
+    await textarea.fill('Escritura offline en Chronicle Studio.');
+    await expect(page.locator('#word-count')).toHaveText('5');
+
+    await context.setOffline(false);
+  });
+
 });
